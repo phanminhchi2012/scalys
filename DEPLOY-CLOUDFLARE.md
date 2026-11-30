@@ -12,6 +12,21 @@ Backend demo đang chạy tại `https://scalys-api.onrender.com`; frontend Reac
 
 `frontend/functions/[[path]].js` chuyển tiếp `/api/*`, `/oauth2/*` và `/login/oauth2/*` sang Render. `frontend/public/_routes.json` giới hạn lượt chạy Function vào các đường dẫn đó, còn tài nguyên tĩnh được Pages phục vụ trực tiếp. Cách này giúp cookie đăng nhập và CSRF tiếp tục dùng cùng nguồn với frontend. Nếu sau này đổi địa chỉ Render, cập nhật `backendOrigin` trong Function và push lại.
 
+## Bật đăng nhập Google trên bản deploy
+
+Trong Google Cloud Console, tạo hoặc sửa OAuth client loại **Web application**. Thêm `https://do-an-chuyen-nganh.pages.dev` vào **Authorized JavaScript origins** và `https://do-an-chuyen-nganh.pages.dev/login/oauth2/code/google` vào **Authorized redirect URIs**. Nếu dùng tên miền riêng, thay bằng tên miền đó ở cả hai nơi.
+
+Trong Render > `scalys-api` > **Environment**, đặt các biến sau và chọn **Save and deploy**:
+
+| Biến | Giá trị |
+| --- | --- |
+| `SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_GOOGLE_CLIENT_ID` | Client ID từ Google Cloud Console |
+| `SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_GOOGLE_CLIENT_SECRET` | Client Secret từ Google Cloud Console |
+| `SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_GOOGLE_SCOPE` | `openid,profile,email` |
+| `SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_GOOGLE_REDIRECT_URI` | `https://do-an-chuyen-nganh.pages.dev/login/oauth2/code/google` |
+
+Không đưa Client Secret vào Git hoặc Cloudflare Pages. Sau khi Render Live, kiểm tra `/api/account/google/availability` trên website trả `{"available":true}` rồi thử nút **Tiếp tục với Google**. Chỉ cấu hình trong `render.yaml` với `sync: false` sẽ không thêm biến mới cho Blueprint đã tạo; cần nhập trên trang Environment.
+
 ## Kiểm tra sau khi deploy
 
 - Mở trang chủ và danh sách sản phẩm. Lần gọi API đầu sau khi Render ngủ có thể chờ khoảng một phút.

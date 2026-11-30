@@ -21,6 +21,7 @@ export default function AuthPanel({ initialMode = 'login', compact = false }) {
   const [registered, setRegistered] = useState(new URLSearchParams(window.location.search).get('registered') === '1')
   const [googleAvailable, setGoogleAvailable] = useState(false)
   const [googleChecked, setGoogleChecked] = useState(false)
+  const [googleCheckError, setGoogleCheckError] = useState(false)
   const googleError = new URLSearchParams(window.location.search).has('googleError')
   const googleLoginHref = window.location.hostname === 'localhost' && window.location.port === '2003'
     ? 'http://127.0.0.1:2003/oauth2/authorization/google' : '/oauth2/authorization/google'
@@ -29,7 +30,7 @@ export default function AuthPanel({ initialMode = 'login', compact = false }) {
     const controller = new AbortController()
     getGoogleLoginAvailability(controller.signal)
       .then(({ available }) => setGoogleAvailable(available))
-      .catch(() => {})
+      .catch(() => { if (!controller.signal.aborted) setGoogleCheckError(true) })
       .finally(() => { if (!controller.signal.aborted) setGoogleChecked(true) })
     return () => controller.abort()
   }, [])
@@ -108,7 +109,9 @@ export default function AuthPanel({ initialMode = 'login', compact = false }) {
       : <button className="google-login-button" type="button" disabled>
         <span className="google-login-button__mark" aria-hidden="true">G</span>Tiếp tục với Google
       </button>}
-    {googleChecked && !googleAvailable && <p className="google-login-note">Đăng nhập Google chưa sẵn sàng: hãy cấu hình Client Secret và chạy backend cổng 2012.</p>}
+    {googleChecked && !googleAvailable && <p className="google-login-note">{googleCheckError
+      ? 'Chưa kiểm tra được đăng nhập Google. Vui lòng thử lại sau.'
+      : 'Đăng nhập Google chưa được cấu hình trên máy chủ.'}</p>}
     {(error || googleError) && <p className="account-feedback account-feedback--error" role="alert">{error || 'Không thể đăng nhập bằng Google. Vui lòng thử lại.'}</p>}
     <p className="account-auth-switch">{mode === 'login' ? 'Chưa có tài khoản khách hàng? ' : 'Đã có tài khoản? '}
       <button type="button" disabled={busy} onClick={() => switchMode(mode === 'login' ? 'register' : 'login')}>{mode === 'login' ? 'Đăng ký' : 'Đăng nhập'}</button>
