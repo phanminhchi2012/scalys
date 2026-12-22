@@ -21,7 +21,7 @@ public record OrderRequest(
         String phone,
         @Size(max = 500) String address,
         FulfillmentMethod fulfillmentMethod,
-        String note,
+        @Size(max = 1000, message = "Ghi chú tối đa 1000 ký tự.") String note,
         @Min(1) Integer quantity,
         LocalDate requestedDate,
         PaymentMethod paymentMethod,

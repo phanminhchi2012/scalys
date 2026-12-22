@@ -15,7 +15,7 @@ export default function OrderThankYouPage() {
           <p className="detail-kicker">SCALYS / ĐÃ NHẬN YÊU CẦU</p>
           <h1 id="thank-you-title">Cảm ơn bạn!</h1>
           <p>Shop đã nhận được thông tin. Chúng tôi sẽ gọi điện để xác nhận đơn hàng hoặc lịch dịch vụ và các chi phí liên quan.</p>
-          {codes.length > 0 && <p>Mã hóa đơn: <strong>{codes.join(', ')}</strong>. Shop cũng gửi mã tới email bạn đã nhập; dùng mã và số điện thoại để tra cứu.</p>}
+          {codes.length > 0 && <p>Mã hóa đơn: <strong>{codes.join(', ')}</strong>. Hãy lưu lại mã này; dùng mã và số điện thoại để tra cứu đơn.</p>}
           <a href="/order-lookup">Tra cứu đơn hàng</a>
           <a href="/">Quay về danh sách sản phẩm <span aria-hidden="true">↗</span></a>
         </section>

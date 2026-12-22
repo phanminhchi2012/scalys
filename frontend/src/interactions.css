@@ -17,8 +17,7 @@
   position: absolute;
   z-index: 0;
   inset: -2%;
-  background: url('/images/scalys-hero.png') center 45% / cover no-repeat;
-  background-image: image-set(url('/images/scalys-hero.webp') type('image/webp'), url('/images/scalys-hero.png') type('image/png'));
+  background: url('/images/scalys-hero.webp') center 45% / cover no-repeat;
   animation: hero-photo-arrive 1.6s cubic-bezier(.22, 1, .36, 1) both;
   pointer-events: none;
 }
@@ -79,7 +78,7 @@
 .product-card__actions > a:hover span { transform: translate(3px, -3px); }
 
 .catalog-kind-filters button { position: relative; isolation: isolate; overflow: hidden; }
-.catalog-kind-filters button[aria-pressed='true'] { background: transparent; }
+.home-page .catalog-kind-filters button[aria-pressed='true'] { background: transparent; }
 .catalog-kind-filter__backdrop { position: absolute; z-index: 0; inset: -1px; border-radius: inherit; background: var(--ui-forest); }
 .catalog-kind-filter__label { position: relative; z-index: 1; }
 .catalog-kind-filters button:active,

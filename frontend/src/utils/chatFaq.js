@@ -21,7 +21,7 @@ export function answerFaq(question) {
     return { text: 'Giữ pet cần thanh toán cọc 10% giá trị số pet bạn chọn qua VNPay. Sau khi cọc thành công, shop giữ pet 7 ngày. Nếu hủy hoặc quá hạn, cọc không được hoàn. Lượt chờ chuyển cọc quá 15 phút sẽ tự nhả.', links: [link('/', 'Xem pet')] }
   }
   if (/tra cuu|ma don|theo doi don|kiem tra don|don hang cua toi|xem don hang/.test(text)) {
-    return { text: 'Nếu đã đăng nhập, bạn xem đơn và mã đơn trong Tài khoản. Đơn đặt khi chưa đăng nhập có thể tra bằng mã đơn trong email và số điện thoại đã dùng.', links: [link('/account', 'Tài khoản'), link('/order-lookup', 'Tra cứu đơn vãng lai')] }
+    return { text: 'Nếu đã đăng nhập, bạn xem đơn và mã đơn trong Tài khoản. Đơn đặt khi chưa đăng nhập có thể tra bằng mã đơn hiện sau khi đặt hàng và số điện thoại đã dùng.', links: [link('/account', 'Tài khoản'), link('/order-lookup', 'Tra cứu đơn vãng lai')] }
   }
   if (/khuyen mai|ma giam|giam gia|uu dai|coupon/.test(text)) {
     return { text: 'Khách đã đăng nhập có thể lấy mã khuyến mãi trong trang Tài khoản rồi nhập khi mua. Nếu nhập nhiều mã, hệ thống chỉ áp dụng mức giảm cao nhất. Mã không áp dụng cho lượt giữ pet.', links: [link('/account', 'Xem mã của tôi')] }

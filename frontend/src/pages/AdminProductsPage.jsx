@@ -128,7 +128,7 @@ function ProductForm({ product, onClose, onSaved }) {
             {kind === 'SUPPLY' && <label>Số lượng trong kho <span>*</span><input name="stockQuantity" type="number" min="0" step="1" value={form.stockQuantity ?? ''} onChange={change} disabled={isEditing && kind === product.kind} required />{isEditing && kind === product.kind && <small>Để đổi số lượng, dùng nút Tồn kho trong danh sách.</small>}</label>}
           </div>}
           <div className="admin-form__row">
-            <label>Giá bán (VND) <span>*</span><input name="price" type="number" min="0.01" step="0.01" value={form.price} onChange={change} required placeholder="850000" /></label>
+            <label>Giá bán (VND) <span>*</span><input name="price" type="number" min="1" step="1" value={form.price} onChange={change} required placeholder="850000" /></label>
             <label>Trạng thái <span>*</span><select name="status" value={form.status} onChange={change} disabled={isEditing && kind === product.kind}><option value="AVAILABLE">Hiển thị</option>{kind === 'PET' && <option value="HELD" disabled={form.status !== 'HELD'}>Đang giữ (qua đơn hàng)</option>}<option value="SOLD">Ẩn khỏi trang chủ</option></select></label>
           </div>
           <label>Mô tả<textarea name="description" rows="4" value={form.description ?? ''} onChange={change} placeholder="Đặc điểm và thông tin chăm sóc..." /></label>

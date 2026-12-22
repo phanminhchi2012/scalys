@@ -166,7 +166,7 @@ export default function OrderForm({ product, onClose, onUnavailable, holdPet = f
             items={[{ productId: product.id, quantity: Number(form.quantity) || 1 }]}
             codes={promotionCodes} onCodesChange={setPromotionCodes} disabled={submitting} />}
           <label>{isService ? 'Loài pet và yêu cầu chăm sóc' : 'Ghi chú'}
-            <textarea name="note" rows="3" value={form.note} onChange={change} placeholder={isService ? 'Loài, số lượng pet, tình trạng, yêu cầu cụ thể...' : 'Thời gian nhận hoặc yêu cầu khác (nếu có)'} />
+            <textarea name="note" rows="3" maxLength="1000" value={form.note} onChange={change} placeholder={isService ? 'Loài, số lượng pet, tình trạng, yêu cầu cụ thể...' : 'Thời gian nhận hoặc yêu cầu khác (nếu có)'} />
           </label>
 
           {error && <p className="order-form__error" role="alert">{error}</p>}

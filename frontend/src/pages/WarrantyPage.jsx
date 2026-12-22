@@ -57,7 +57,7 @@ export default function WarrantyPage() {
         {sent ? <div className="contact-success" role="status"><span aria-hidden="true">✓</span><h2>Đã gửi yêu cầu</h2><p>Shop đã nhận video và thông tin của bạn. Chúng tôi sẽ kiểm tra rồi liên hệ qua số điện thoại hoặc email đã cung cấp.</p><a href="/">Về trang chủ →</a></div>
           : <><p className="contact-form-kicker">GỬI YÊU CẦU BẢO HÀNH</p><h2 id="warranty-form-title">Thông tin sản phẩm gặp vấn đề</h2>
             <form onSubmit={send} className="contact-form">
-              <label>Mã đơn hàng <span>*</span><input value={form.orderCode} required maxLength="10" onChange={(event) => setForm({ ...form, orderCode: event.target.value.toUpperCase() })} placeholder="Mã đơn trong email xác nhận" /></label>
+              <label>Mã đơn hàng <span>*</span><input value={form.orderCode} required maxLength="10" onChange={(event) => setForm({ ...form, orderCode: event.target.value.toUpperCase() })} placeholder="Mã đơn hiện sau khi đặt hàng" /></label>
               <label>Họ và tên <span>*</span><input value={form.name} required maxLength="150" autoComplete="name" onChange={(event) => setForm({ ...form, name: event.target.value })} /></label>
               <div className="contact-form-row">
                 <label>Số điện thoại đặt hàng <span>*</span><input type="tel" value={form.phone} required maxLength="20" autoComplete="tel" onChange={(event) => setForm({ ...form, phone: event.target.value })} /></label>

@@ -19,7 +19,7 @@ public record CartOrderRequest(
                 message = "Số điện thoại Việt Nam phải có 10 số hợp lệ.") String phone,
         @Size(max = 500) String address,
         @NotNull FulfillmentMethod fulfillmentMethod,
-        String note,
+        @Size(max = 1000, message = "Ghi chú tối đa 1000 ký tự.") String note,
         @NotNull @Size(min = 1, max = 20) List<@Valid Item> items,
         @NotBlank @Email @Size(max = 254) String email,
         @Size(max = 5) List<String> promotionCodes

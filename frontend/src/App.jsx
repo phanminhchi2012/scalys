@@ -18,6 +18,7 @@ import { supplyCategories, serviceCategories } from './utils/catalogCategories.j
 import './home.css'
 
 const AdminProductsPage = lazy(() => import('./pages/AdminProductsPage.jsx'))
+const NotFoundPage = lazy(() => import('./pages/NotFoundPage.jsx'))
 const ProductDetailPage = lazy(() => import('./pages/ProductDetailPage.jsx'))
 const OrderThankYouPage = lazy(() => import('./pages/OrderThankYouPage.jsx'))
 const VnpayResultPage = lazy(() => import('./pages/VnpayResultPage.jsx'))
@@ -53,7 +54,8 @@ export default function App() {
   if (path === '/admin/audit') return <AdminGate><AdminAuditPage /></AdminGate>
   if (path === '/admin/contacts') return <AdminGate><AdminContactsPage /></AdminGate>
   if (path === '/admin/warranties') return <AdminGate><AdminWarrantiesPage /></AdminGate>
-  if (path.startsWith('/admin/')) return <AdminGate>{path === '/admin/orders' ? <AdminOrdersPage /> : <AdminProductsPage />}</AdminGate>
+  if (path === '/admin/orders') return <AdminGate><AdminOrdersPage /></AdminGate>
+  if (path === '/admin/products') return <AdminGate><AdminProductsPage /></AdminGate>
   if (path === '/orders/thank-you') return <PublicPage><OrderThankYouPage /></PublicPage>
   if (path === '/orders/payment-result') return <PublicPage><VnpayResultPage /></PublicPage>
   if (path === '/orders/zalopay-result') return <PublicPage><ZalopayResultPage /></PublicPage>
@@ -67,7 +69,8 @@ export default function App() {
   const detailMatch = path.match(/^\/products\/([^/]+)\/?$/)
   if (detailMatch) return <PublicPage><ProductDetailPage id={detailMatch[1]} /></PublicPage>
 
-  return <PublicPage themeInHeader><CatalogPage /></PublicPage>
+  if (path === '/' || path === '/index.html') return <PublicPage themeInHeader><CatalogPage /></PublicPage>
+  return <PublicPage><NotFoundPage /></PublicPage>
 }
 
 function PublicPage({ children, themeInHeader = false }) {

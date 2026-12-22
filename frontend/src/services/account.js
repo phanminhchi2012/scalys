@@ -5,9 +5,6 @@ export const getAccountOrders = (page = 0, signal) => apiRequest(`/api/account/o
 export const registerAccount = (details) => apiRequest('/api/account/register', {
   method: 'POST', body: JSON.stringify(details),
 })
-export const loginAccount = (email, password) => apiRequest('/api/account/login', {
-  method: 'POST', body: JSON.stringify({ email, password }),
-})
 export const saveAccount = (details) => apiRequest('/api/account/me', {
   method: 'PATCH', body: JSON.stringify(details),
 })

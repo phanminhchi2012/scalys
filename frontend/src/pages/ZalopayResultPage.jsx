@@ -60,7 +60,7 @@ export default function ZalopayResultPage() {
       : status === 'EXPIRED' ? 'Phiên thanh toán đã hết hạn'
         : status === 'REVIEW' ? 'Giao dịch cần đối soát'
           : 'Chờ thanh toán qua ZaloPay'
-  const message = status === 'PAID' ? 'Shop đã xác nhận giao dịch từ ZaloPay và gửi email đơn hàng cho bạn.'
+  const message = status === 'PAID' ? 'Shop đã xác nhận giao dịch từ ZaloPay.'
     : status === 'FAILED' || status === 'EXPIRED' ? 'Đơn chưa được thanh toán và hàng đã được trả lại kho.'
       : status === 'REVIEW' ? 'Shop cần kiểm tra giao dịch và sẽ liên hệ với bạn.'
         : 'Hãy thanh toán trong ứng dụng ZaloPay Sandbox. Sau khi bạn xác nhận trên điện thoại, trang này sẽ tự cập nhật kết quả.'

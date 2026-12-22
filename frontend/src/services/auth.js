@@ -30,15 +30,6 @@ export function getAdminSession(signal) {
   return authFetch('/api/admin/auth/session', { signal })
 }
 
-export async function loginAdmin(username, password) {
-  const token = await getCsrfToken()
-  return authFetch('/api/admin/auth/login', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-CSRF-TOKEN': token },
-    body: new URLSearchParams({ username, password }),
-  })
-}
-
 export async function loginUnified(identifier, password) {
   const token = await getCsrfToken()
   return authFetch('/api/auth/login', {

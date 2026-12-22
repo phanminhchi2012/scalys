@@ -233,7 +233,7 @@ export default function CartPage() {
             </label>}
             {signedInAccount && !hasUnavailable && <PromotionPicker items={rows.map(({ id, quantity }) => ({ productId: id, quantity }))}
               codes={promotionCodes} onCodesChange={setPromotionCodes} disabled={submitting} />}
-            <label>Ghi chú<textarea rows="2" value={form.note} onChange={(event) => setForm({ ...form, note: event.target.value })} placeholder="Thời gian nhận hoặc yêu cầu khác" /></label>
+            <label>Ghi chú<textarea rows="2" maxLength="1000" value={form.note} onChange={(event) => setForm({ ...form, note: event.target.value })} placeholder="Thời gian nhận hoặc yêu cầu khác" /></label>
             {hasUnavailable && <p className="order-form__error">Có pet không còn khả dụng hoặc sản phẩm không đủ hàng. Hãy chỉnh số lượng hoặc xóa mục đó.</p>}
             {error && <p className="order-form__error" role="alert">{error}</p>}
             <button className="cart-submit" type="submit" disabled={submitting || hasUnavailable}>{submitting ? 'Đang gửi đơn...' : form.paymentMethod === 'VNPAY' ? 'Tiếp tục với VNPay →' : form.paymentMethod === 'ZALOPAY' ? 'Tiếp tục với ZaloPay →' : 'Xác nhận đặt hàng →'}</button>

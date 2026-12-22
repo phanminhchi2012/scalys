@@ -28,15 +28,14 @@ public class ContactService {
 
     @Transactional
     public void submit(ContactRequest request, String remoteAddress) {
-        if (!email.hasContactRecipient()) throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,
-                "Shop chưa cấu hình email nhận liên hệ. Vui lòng thử lại sau.");
         if (request.question().trim().length() < 10)
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "Câu hỏi cần ít nhất 10 ký tự.");
         limiter.checkAndRecord(remoteAddress);
         ContactMessage message = messages.saveAndFlush(new ContactMessage(request.name().trim(),
                 request.phone(), request.email().trim().toLowerCase(Locale.ROOT), request.question().trim()));
-        email.queueContact(message);
+        // Staff read messages at /admin/contacts, so the email copy is optional.
+        if (email.hasContactRecipient()) email.queueContact(message);
     }
 
     @Transactional(readOnly = true)

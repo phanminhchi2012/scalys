@@ -31,6 +31,7 @@ import org.springframework.security.oauth2.client.web.DefaultOAuth2Authorization
 import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.security.web.csrf.CsrfException;
 import org.springframework.security.web.csrf.CsrfFilter;
 import org.springframework.security.web.csrf.HttpSessionCsrfTokenRepository;
 import org.springframework.web.filter.OncePerRequestFilter;
@@ -149,7 +150,10 @@ public class SecurityConfig {
                     writeMessage(response, 200, "Đã đăng xuất.");
                 }))
             .exceptionHandling(errors -> errors.authenticationEntryPoint((request, response, exception) ->
-                writeMessage(response, 401, "Vui lòng đăng nhập để tiếp tục.")))
+                writeMessage(response, 401, "Vui lòng đăng nhập để tiếp tục."))
+                .accessDeniedHandler((request, response, exception) -> writeMessage(response, 403,
+                    exception instanceof CsrfException ? "Phiên làm việc đã hết hạn. Vui lòng tải lại trang."
+                        : "Bạn không có quyền thực hiện thao tác này.")))
             .addFilterBefore(new AdminAuthenticationFilter(staffAccounts), CsrfFilter.class)
             .addFilterBefore(new LoginLockFilter(attempts), UsernamePasswordAuthenticationFilter.class)
             .addFilterAfter(new AccountAuditFilter(audit, customerSessions), UsernamePasswordAuthenticationFilter.class);

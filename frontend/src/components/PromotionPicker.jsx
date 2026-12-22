@@ -23,7 +23,7 @@ export default function PromotionPicker({ items, codes, onCodesChange, disabled 
   async function addCode(event) {
     event.preventDefault()
     const value = input.trim().toUpperCase()
-    if (!value || codes.includes(value)) return
+    if (!value || busy || codes.includes(value)) return
     if (codes.length >= 5) { setError('Chỉ được thử tối đa 5 mã cho một hóa đơn.'); return }
     setBusy(true); setError('')
     try {
@@ -41,6 +41,7 @@ export default function PromotionPicker({ items, codes, onCodesChange, disabled 
     <p>Lấy mã riêng trong <a href="/account">tài khoản của bạn</a>. Bạn có thể thêm mã khác; hóa đơn chỉ dùng mức giảm cao nhất.</p>
     <div className="promotion-picker__entry">
       <input aria-label="Nhập mã khuyến mãi" value={input} onChange={(event) => setInput(event.target.value.toUpperCase())}
+        onKeyDown={(event) => { if (event.key === 'Enter') addCode(event) }}
         maxLength="32" placeholder="Nhập mã khuyến mãi" disabled={disabled || busy} />
       <button type="button" onClick={addCode} disabled={disabled || busy || !input.trim()}>Áp dụng</button>
     </div>
