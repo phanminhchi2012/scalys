@@ -8,7 +8,7 @@ DB_PASSWORD=CHANGE_ME
 # ADMIN_USERNAME=admin
 # ADMIN_PASSWORD_HASH=REPLACE_WITH_A_REAL_BCRYPT_HASH
 
-# Register a test merchant at https://sandbox.vnpayment.vn/devreg/.
+# Register a test merchant at https://sandbox.vnpaytest.vn/devreg/.
 # Keep the secret in local-dev.properties; do not send it to the frontend or commit it.
 # VNPAY_TMN_CODE=YOUR_TEST_TMN_CODE
 # VNPAY_HASH_SECRET=YOUR_TEST_HASH_SECRET

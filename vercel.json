@@ -1,0 +1,13 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "cd frontend && npm ci",
+  "buildCommand": "cd frontend && npm run build",
+  "outputDirectory": "frontend/dist",
+  "rewrites": [
+    { "source": "/api/:path*", "destination": "https://scalys-api.onrender.com/api/:path*" },
+    { "source": "/oauth2/:path*", "destination": "https://scalys-api.onrender.com/oauth2/:path*" },
+    { "source": "/login/oauth2/:path*", "destination": "https://scalys-api.onrender.com/login/oauth2/:path*" },
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
+}

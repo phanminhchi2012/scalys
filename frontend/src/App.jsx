@@ -1,28 +1,11 @@
-import { useEffect, useState } from 'react'
+import { lazy, useEffect, useState } from 'react'
 import { useReducedMotion } from 'motion/react'
 import * as m from 'motion/react-m'
 import ProductCard from './components/ProductCard.jsx'
 import { getProducts } from './services/products.js'
-import AdminProductsPage from './pages/AdminProductsPage.jsx'
-import ProductDetailPage from './pages/ProductDetailPage.jsx'
-import OrderThankYouPage from './pages/OrderThankYouPage.jsx'
-import VnpayResultPage from './pages/VnpayResultPage.jsx'
-import ZalopayResultPage from './pages/ZalopayResultPage.jsx'
-import AdminOrdersPage from './pages/AdminOrdersPage.jsx'
-import AdminPromotionsPage from './pages/AdminPromotionsPage.jsx'
-import AdminUsersPage from './pages/AdminUsersPage.jsx'
-import AdminAuditPage from './pages/AdminAuditPage.jsx'
-import AdminContactsPage from './pages/AdminContactsPage.jsx'
-import ContactPage from './pages/ContactPage.jsx'
-import AdminWarrantiesPage from './pages/AdminWarrantiesPage.jsx'
-import WarrantyPage from './pages/WarrantyPage.jsx'
-import AdminHomePage from './pages/AdminHomePage.jsx'
 import AdminGate from './components/AdminGate.jsx'
-import CartPage from './pages/CartPage.jsx'
-import OrderLookupPage from './pages/OrderLookupPage.jsx'
 import CartLink from './components/CartLink.jsx'
 import AccountLink from './components/AccountLink.jsx'
-import AccountPage from './pages/AccountPage.jsx'
 import AdminReturnBanner from './components/AdminReturnBanner.jsx'
 import GuestLookupLink from './components/GuestLookupLink.jsx'
 import ChatWidget from './components/ChatWidget.jsx'
@@ -33,6 +16,24 @@ import { setPointerGlow } from './utils/pointerGlow.js'
 import { speciesGroups } from './utils/speciesGroups.js'
 import { supplyCategories, serviceCategories } from './utils/catalogCategories.js'
 import './home.css'
+
+const AdminProductsPage = lazy(() => import('./pages/AdminProductsPage.jsx'))
+const ProductDetailPage = lazy(() => import('./pages/ProductDetailPage.jsx'))
+const OrderThankYouPage = lazy(() => import('./pages/OrderThankYouPage.jsx'))
+const VnpayResultPage = lazy(() => import('./pages/VnpayResultPage.jsx'))
+const ZalopayResultPage = lazy(() => import('./pages/ZalopayResultPage.jsx'))
+const AdminOrdersPage = lazy(() => import('./pages/AdminOrdersPage.jsx'))
+const AdminPromotionsPage = lazy(() => import('./pages/AdminPromotionsPage.jsx'))
+const AdminUsersPage = lazy(() => import('./pages/AdminUsersPage.jsx'))
+const AdminAuditPage = lazy(() => import('./pages/AdminAuditPage.jsx'))
+const AdminContactsPage = lazy(() => import('./pages/AdminContactsPage.jsx'))
+const ContactPage = lazy(() => import('./pages/ContactPage.jsx'))
+const AdminWarrantiesPage = lazy(() => import('./pages/AdminWarrantiesPage.jsx'))
+const WarrantyPage = lazy(() => import('./pages/WarrantyPage.jsx'))
+const AdminHomePage = lazy(() => import('./pages/AdminHomePage.jsx'))
+const CartPage = lazy(() => import('./pages/CartPage.jsx'))
+const OrderLookupPage = lazy(() => import('./pages/OrderLookupPage.jsx'))
+const AccountPage = lazy(() => import('./pages/AccountPage.jsx'))
 
 const initialState = { status: 'loading', products: [], error: '' }
 const PRODUCTS_PER_PAGE = 9

@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { getAccount, logoutAccount } from '../services/account.js'
 import { getAdminSession, logoutAdmin } from '../services/auth.js'
-import AuthPanel from './AuthPanel.jsx'
+
+const AuthPanel = lazy(() => import('./AuthPanel.jsx'))
 
 export default function AccountLink() {
   const [identity, setIdentity] = useState({ role: 'guest', name: '' })
@@ -80,7 +81,9 @@ export default function AccountLink() {
     </button>
     {open && <div id="account-auth-popover" className="account-auth-popover" role="dialog" aria-label="Đăng nhập hoặc đăng ký tài khoản">
       <button type="button" className="account-auth-popover__close" aria-label="Đóng form tài khoản" onClick={() => { closeAuth(); triggerRef.current?.focus() }}>×</button>
-      <AuthPanel compact initialMode={new URLSearchParams(window.location.search).get('auth') === 'register' ? 'register' : 'login'} />
+      <Suspense fallback={<p role="status">Đang mở form tài khoản...</p>}>
+        <AuthPanel compact initialMode={new URLSearchParams(window.location.search).get('auth') === 'register' ? 'register' : 'login'} />
+      </Suspense>
     </div>}
   </div>
 }

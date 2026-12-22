@@ -18,6 +18,7 @@
   z-index: 0;
   inset: -2%;
   background: url('/images/scalys-hero.png') center 45% / cover no-repeat;
+  background-image: image-set(url('/images/scalys-hero.webp') type('image/webp'), url('/images/scalys-hero.png') type('image/png'));
   animation: hero-photo-arrive 1.6s cubic-bezier(.22, 1, .36, 1) both;
   pointer-events: none;
 }

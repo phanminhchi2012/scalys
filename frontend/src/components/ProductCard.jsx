@@ -1,11 +1,12 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useReducedMotion } from 'motion/react'
 import * as m from 'motion/react-m'
 import { formatPrice } from '../utils/formatPrice.js'
 import { addToCart } from '../services/cart.js'
 import { setPointerGlow } from '../utils/pointerGlow.js'
-import OrderForm from './OrderForm.jsx'
+
+const OrderForm = lazy(() => import('./OrderForm.jsx'))
 
 function CartIcon() {
   return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -81,6 +82,8 @@ export default function ProductCard({ product, index = 0, onUnavailable }) {
           : <a href={`/products/${product.id}`}>Xem dịch vụ <span aria-hidden="true">↗</span></a>}
       {notice && <p role="status">{notice} {notice.startsWith('Đã') && <a href="/cart">Xem giỏ</a>}</p>}
     </div>
-    {orderOpen && createPortal(<OrderForm product={product} holdPet onClose={() => setOrderOpen(false)} onUnavailable={() => { setOrderOpen(false); onUnavailable?.() }} />, document.body)}
+    {orderOpen && createPortal(<Suspense fallback={<div className="order-backdrop"><section className="order-dialog" role="status">Đang mở form đặt hàng...</section></div>}>
+      <OrderForm product={product} holdPet onClose={() => setOrderOpen(false)} onUnavailable={() => { setOrderOpen(false); onUnavailable?.() }} />
+    </Suspense>, document.body)}
   </m.article>
 }

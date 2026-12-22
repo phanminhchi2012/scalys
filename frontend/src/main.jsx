@@ -1,4 +1,4 @@
-import { StrictMode } from 'react'
+import { StrictMode, Suspense } from 'react'
 import { createRoot } from 'react-dom/client'
 import { LazyMotion } from 'motion/react'
 import App from './App.jsx'
@@ -12,7 +12,9 @@ const loadMotionFeatures = () => import('./motionFeatures.js').then((module) => 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <LazyMotion features={loadMotionFeatures} strict>
-      <App />
+      <Suspense fallback={<div className="page-shell"><p role="status">Đang tải trang...</p></div>}>
+        <App />
+      </Suspense>
     </LazyMotion>
   </StrictMode>,
 )
