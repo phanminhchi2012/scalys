@@ -19,16 +19,16 @@ public class OrderFollowupController {
 
     @PostMapping("/lookup")
     public OrderLookupResponse lookup(@RequestBody OrderLookupRequest request, HttpServletRequest http) {
-        return service.lookup(request, http.getRemoteAddr());
+        return service.lookup(request, VisitorAddress.of(http));
     }
 
     @PostMapping("/close-hold")
     public OrderLookupResponse close(@RequestBody CloseHoldRequest request, HttpServletRequest http) {
-        return service.closeHold(request, http.getRemoteAddr());
+        return service.closeHold(request, VisitorAddress.of(http));
     }
 
     @PostMapping("/cancel-hold")
     public OrderLookupResponse cancel(@RequestBody OrderLookupRequest request, HttpServletRequest http) {
-        return service.cancelHold(request, http.getRemoteAddr());
+        return service.cancelHold(request, VisitorAddress.of(http));
     }
 }

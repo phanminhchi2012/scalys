@@ -1,6 +1,5 @@
 package com.example.scalys.configs;
 
-import com.example.scalys.services.LoginAttemptService;
 import com.example.scalys.services.CustomerSessionService;
 import com.example.scalys.services.StaffPrincipal;
 import com.example.scalys.services.AccountAuditService;
@@ -39,9 +38,6 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 
 @Configuration
 public class SecurityConfig {
-    private static final String LOGIN_PATH = "/api/admin/auth/login";
-    private static final String LOCK_MESSAGE = "Đăng nhập sai 5 lần. Vui lòng thử lại sau 5 phút.";
-
     @Bean
     PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
@@ -67,8 +63,7 @@ public class SecurityConfig {
     }
 
     @Bean
-    SecurityFilterChain securityFilterChain(HttpSecurity http, LoginAttemptService attempts,
-                                            CustomerSessionService customerSessions,
+    SecurityFilterChain securityFilterChain(HttpSecurity http, CustomerSessionService customerSessions,
                                             StaffAccountRepository staffAccounts,
                                             AccountAuditService audit,
                                             CustomerGoogleLoginService google,
@@ -92,11 +87,11 @@ public class SecurityConfig {
                         "/api/payments/zalopay/availability", "/api/payments/zalopay/orders/*",
                         "/api/payments/zalopay/verify-return").permitAll()
                 .requestMatchers(HttpMethod.POST,
-                        "/api/contact", "/api/warranty-claims", "/api/auth/login", LOGIN_PATH,
+                        "/api/contact", "/api/warranty-claims", "/api/auth/login",
                         "/api/orders", "/api/orders/cart", "/api/orders/cart/vnpay",
                         "/api/orders/zalopay", "/api/orders/cart/zalopay",
                         "/api/orders/lookup", "/api/orders/close-hold", "/api/orders/cancel-hold",
-                        "/api/promotions/quote", "/api/account/register", "/api/account/login",
+                        "/api/promotions/quote", "/api/account/register",
                         "/api/account/password", "/api/account/logout").permitAll()
                 // Customer authentication is stored in a separate session; these controllers call required().
                 .requestMatchers(HttpMethod.GET,
@@ -126,19 +121,6 @@ public class SecurityConfig {
                     .hasAnyRole("ADMIN", "STAFF")
                 .requestMatchers("/api/**").denyAll()
                 .anyRequest().permitAll())
-            .formLogin(form -> form.loginProcessingUrl(LOGIN_PATH)
-                .successHandler((request, response, authentication) -> {
-                    attempts.reset();
-                    customerSessions.logout(request);
-                    audit.record("ADMIN", authentication.getName(), "LOGIN", "SESSION", null,
-                            request.getServletPath(), request.getRemoteAddr());
-                    writeJson(response, 200, "{\"username\":\"" + escapeJson(authentication.getName()) + "\"}");
-                })
-                .failureHandler((request, response, exception) -> {
-                    boolean locked = attempts.recordFailure();
-                    writeMessage(response, locked ? 429 : 401,
-                        locked ? LOCK_MESSAGE : "Tên đăng nhập hoặc mật khẩu không đúng.");
-                }))
             .logout(logout -> logout.logoutUrl("/api/admin/auth/logout")
                 .logoutSuccessHandler((request, response, authentication) -> {
                     if (authentication != null) {
@@ -155,7 +137,6 @@ public class SecurityConfig {
                     exception instanceof CsrfException ? "Phiên làm việc đã hết hạn. Vui lòng tải lại trang."
                         : "Bạn không có quyền thực hiện thao tác này.")))
             .addFilterBefore(new AdminAuthenticationFilter(staffAccounts), CsrfFilter.class)
-            .addFilterBefore(new LoginLockFilter(attempts), UsernamePasswordAuthenticationFilter.class)
             .addFilterAfter(new AccountAuditFilter(audit, customerSessions), UsernamePasswordAuthenticationFilter.class);
         ClientRegistrationRepository googleRegistration = registrations.getIfAvailable();
         if (googleRegistration != null) {
@@ -185,17 +166,9 @@ public class SecurityConfig {
     }
 
     private static void writeMessage(HttpServletResponse response, int status, String message) throws IOException {
-        writeJson(response, status, "{\"message\":\"" + escapeJson(message) + "\"}");
-    }
-
-    private static void writeJson(HttpServletResponse response, int status, String body) throws IOException {
         response.setStatus(status);
         response.setContentType("application/json;charset=UTF-8");
-        response.getWriter().write(body);
-    }
-
-    private static String escapeJson(String value) {
-        return value.replace("\\", "\\\\").replace("\"", "\\\"");
+        response.getWriter().write("{\"message\":\"" + message + "\"}");
     }
 
     private static class AdminAuthenticationFilter extends OncePerRequestFilter {
@@ -208,7 +181,6 @@ public class SecurityConfig {
                 FilterChain chain) throws ServletException, IOException {
             String path = request.getServletPath();
             if (path.startsWith("/api/admin/")
-                    && !path.equals(LOGIN_PATH)
                     && !path.equals("/api/admin/auth/csrf")) {
                 Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
                 if (authentication == null || !authentication.isAuthenticated()
@@ -225,25 +197,6 @@ public class SecurityConfig {
                         return;
                     }
                 }
-            }
-            chain.doFilter(request, response);
-        }
-    }
-
-    private static class LoginLockFilter extends OncePerRequestFilter {
-        private final LoginAttemptService attempts;
-
-        LoginLockFilter(LoginAttemptService attempts) {
-            this.attempts = attempts;
-        }
-
-        @Override
-        protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
-                FilterChain chain) throws ServletException, IOException {
-            if (LOGIN_PATH.equals(request.getServletPath()) && "POST".equals(request.getMethod())
-                    && attempts.isLocked()) {
-                writeMessage(response, 429, LOCK_MESSAGE);
-                return;
             }
             chain.doFilter(request, response);
         }

@@ -2,6 +2,8 @@ package com.example.scalys;
 
 import com.example.scalys.dtos.CustomerAccountRequests;
 import com.example.scalys.controllers.CustomerAccountController;
+import com.example.scalys.controllers.UnifiedLoginController;
+import com.example.scalys.dtos.UnifiedLoginRequest;
 import com.example.scalys.repositories.CustomerAccountRepository;
 import com.example.scalys.services.CustomerAccountService;
 import java.util.UUID;
@@ -10,6 +12,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.web.server.ResponseStatusException;
@@ -26,6 +29,7 @@ class CustomerAccountIntegrationTests {
     @Autowired CustomerAccountService accounts;
     @Autowired CustomerAccountRepository repository;
     @Autowired CustomerAccountController controller;
+    @Autowired UnifiedLoginController login;
 
     @Test
     void registrationRequiresSeparateLoginBeforeProfileIsAvailable() {
@@ -37,7 +41,7 @@ class CustomerAccountIntegrationTests {
         assertThrows(ResponseStatusException.class, () -> controller.me(request));
         request.getSession(true).setAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY,
                 SecurityContextHolder.createEmptyContext());
-        controller.login(new CustomerAccountRequests.Login(email, "password-123"), request);
+        login.login(new UnifiedLoginRequest(email, "password-123"), request, new MockHttpServletResponse());
         assertEquals(email, controller.me(request).email());
         assertNull(request.getSession(false).getAttribute(
                 HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY));

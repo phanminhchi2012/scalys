@@ -18,6 +18,7 @@ export function getNewWarrantyCount(signal) {
 
 export function updateWarrantyStatus(id, status) {
   return apiRequest(`/api/admin/warranty-claims/${id}/status`, {
-    method: 'PATCH', body: JSON.stringify({ status }),
+    method: 'PATCH',
+    body: JSON.stringify({ status }),
   })
 }

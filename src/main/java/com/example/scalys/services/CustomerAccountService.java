@@ -5,6 +5,7 @@ import com.example.scalys.models.CustomerAccount;
 import com.example.scalys.repositories.CustomerAccountRepository;
 import com.example.scalys.repositories.StaffAccountRepository;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.util.Locale;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -18,18 +19,16 @@ import org.springframework.web.server.ResponseStatusException;
 public class CustomerAccountService {
     private final CustomerAccountRepository accounts;
     private final PasswordEncoder encoder;
-    private final CustomerLoginLimiter limiter;
+    private final AttemptLimiter failedLogins = new AttemptLimiter(5, Duration.ofMinutes(5));
     private final String adminUsername;
     private final PromotionService promotions;
     private final StaffAccountRepository staff;
 
     public CustomerAccountService(CustomerAccountRepository accounts, PasswordEncoder encoder,
-                                  CustomerLoginLimiter limiter,
                                   @Value("${ADMIN_USERNAME:}") String adminUsername,
                                   PromotionService promotions, StaffAccountRepository staff) {
         this.accounts = accounts;
         this.encoder = encoder;
-        this.limiter = limiter;
         this.adminUsername = adminUsername;
         this.promotions = promotions;
         this.staff = staff;
@@ -59,16 +58,16 @@ public class CustomerAccountService {
     public CustomerAccount login(CustomerAccountRequests.Login request, String remoteAddress) {
         String email = normalizeEmail(request.email());
         String key = remoteAddress + ":" + email;
-        if (limiter.locked(key)) throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS,
+        if (failedLogins.isBlocked(key)) throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS,
                 "Bạn đã nhập sai nhiều lần. Vui lòng thử lại sau 5 phút.");
         CustomerAccount account = accounts.findByEmail(email).orElse(null);
         if (account == null || !account.isEnabled()
                 || account.getPasswordHash() == null
                 || !encoder.matches(request.password(), account.getPasswordHash())) {
-            limiter.failed(key);
+            failedLogins.record(key);
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Email hoặc mật khẩu không đúng.");
         }
-        limiter.success(key);
+        failedLogins.clear(key);
         return account;
     }
 

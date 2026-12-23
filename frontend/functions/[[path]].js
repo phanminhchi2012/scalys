@@ -4,8 +4,9 @@ const productListSeconds = 60
 
 // Only public responses that are the same for every visitor may be kept at the edge.
 function edgeCacheKey(request, url) {
-  const cacheable = request.method === 'GET'
-    && (url.pathname === productListPath || url.pathname.startsWith('/api/product-images/'))
+  const cacheable =
+    request.method === 'GET' &&
+    (url.pathname === productListPath || url.pathname.startsWith('/api/product-images/'))
   return cacheable ? new Request(url.origin + url.pathname) : null
 }
 
@@ -44,6 +45,7 @@ export async function onRequest(context) {
   // and Referer to Render, where they would be treated as cross-origin requests.
   const upstreamRequest = new Request(upstreamUrl, context.request)
   for (const name of ['origin', 'referer', 'host']) upstreamRequest.headers.delete(name)
+  upstreamRequest.headers.set('x-visitor-ip', context.request.headers.get('cf-connecting-ip') ?? '')
   const upstreamResponse = await fetch(upstreamRequest, { redirect: 'manual' })
 
   if (cacheKey && upstreamResponse.status === 200) {
@@ -58,7 +60,10 @@ export async function onRequest(context) {
   if (location) {
     const redirectUrl = new URL(location, backendOrigin)
     if (redirectUrl.origin === backendOrigin) {
-      responseHeaders.set('location', incomingUrl.origin + redirectUrl.pathname + redirectUrl.search + redirectUrl.hash)
+      responseHeaders.set(
+        'location',
+        incomingUrl.origin + redirectUrl.pathname + redirectUrl.search + redirectUrl.hash,
+      )
     }
   }
   return new Response(upstreamResponse.body, {

@@ -12,7 +12,13 @@ const loadMotionFeatures = () => import('./motionFeatures.js').then((module) => 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <LazyMotion features={loadMotionFeatures} strict>
-      <Suspense fallback={<div className="page-shell"><p role="status">Đang tải trang...</p></div>}>
+      <Suspense
+        fallback={
+          <div className="page-shell">
+            <p role="status">Đang tải trang...</p>
+          </div>
+        }
+      >
         <App />
       </Suspense>
     </LazyMotion>

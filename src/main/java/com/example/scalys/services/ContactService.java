@@ -5,6 +5,7 @@ import com.example.scalys.dtos.ContactPageResponse;
 import com.example.scalys.dtos.ContactResponse;
 import com.example.scalys.models.ContactMessage;
 import com.example.scalys.repositories.ContactMessageRepository;
+import java.time.Duration;
 import java.util.Locale;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -17,13 +18,11 @@ import org.springframework.web.server.ResponseStatusException;
 public class ContactService {
     private final ContactMessageRepository messages;
     private final EmailNotificationService email;
-    private final ContactSubmissionLimiter limiter;
+    private final AttemptLimiter limiter = new AttemptLimiter(5, Duration.ofMinutes(10));
 
-    public ContactService(ContactMessageRepository messages, EmailNotificationService email,
-                          ContactSubmissionLimiter limiter) {
+    public ContactService(ContactMessageRepository messages, EmailNotificationService email) {
         this.messages = messages;
         this.email = email;
-        this.limiter = limiter;
     }
 
     @Transactional
@@ -31,7 +30,10 @@ public class ContactService {
         if (request.question().trim().length() < 10)
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "Câu hỏi cần ít nhất 10 ký tự.");
-        limiter.checkAndRecord(remoteAddress);
+        if (limiter.isBlocked(remoteAddress))
+            throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS,
+                    "Bạn đã gửi nhiều lời nhắn. Vui lòng thử lại sau 10 phút.");
+        limiter.record(remoteAddress);
         ContactMessage message = messages.saveAndFlush(new ContactMessage(request.name().trim(),
                 request.phone(), request.email().trim().toLowerCase(Locale.ROOT), request.question().trim()));
         // Staff read messages at /admin/contacts, so the email copy is optional.

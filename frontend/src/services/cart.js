@@ -3,17 +3,25 @@ import { useEffect, useState } from 'react'
 const KEY = 'scalys-cart-v1'
 const EVENT = 'scalys-cart-change'
 
-export function readCart() {
+function readCart() {
   try {
     const stored = JSON.parse(window.localStorage.getItem(KEY) || '[]')
     if (!Array.isArray(stored)) return []
     const seen = new Set()
-    return stored.filter((item) => {
-      if (!Number.isSafeInteger(item?.id) || item.id < 1 || !Number.isInteger(item.quantity)
-          || item.quantity < 1 || seen.has(item.id)) return false
-      seen.add(item.id)
-      return true
-    }).map(({ id, quantity }) => ({ id, quantity }))
+    return stored
+      .filter((item) => {
+        if (
+          !Number.isSafeInteger(item?.id) ||
+          item.id < 1 ||
+          !Number.isInteger(item.quantity) ||
+          item.quantity < 1 ||
+          seen.has(item.id)
+        )
+          return false
+        seen.add(item.id)
+        return true
+      })
+      .map(({ id, quantity }) => ({ id, quantity }))
   } catch {
     return []
   }
@@ -45,14 +53,14 @@ export function useCart() {
 
 export function addToCart(product) {
   const isPet = !product.kind || product.kind === 'PET'
-  if ((!isPet && product.kind !== 'SUPPLY') || product.status !== 'AVAILABLE'
-      || product.stockQuantity < 1) {
+  if ((!isPet && product.kind !== 'SUPPLY') || product.status !== 'AVAILABLE' || product.stockQuantity < 1) {
     return 'Sản phẩm hiện không thể thêm vào giỏ.'
   }
   const items = readCart()
   const existing = items.find((item) => item.id === product.id)
   if (existing) {
-    if (existing.quantity >= product.stockQuantity) return `Shop hiện chỉ còn ${product.stockQuantity} sản phẩm.`
+    if (existing.quantity >= product.stockQuantity)
+      return `Shop hiện chỉ còn ${product.stockQuantity} sản phẩm.`
     existing.quantity += 1
   } else {
     if (items.length >= 20) return 'Giỏ hàng chỉ nhận tối đa 20 mặt hàng mỗi lần đặt.'
@@ -62,7 +70,7 @@ export function addToCart(product) {
 }
 
 export function setCartQuantity(id, quantity) {
-  return saveCart(readCart().map((item) => item.id === id ? { ...item, quantity } : item))
+  return saveCart(readCart().map((item) => (item.id === id ? { ...item, quantity } : item)))
 }
 
 export function removeFromCart(id) {

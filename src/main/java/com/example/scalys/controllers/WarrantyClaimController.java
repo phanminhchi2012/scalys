@@ -24,7 +24,7 @@ public class WarrantyClaimController {
                                       @RequestParam String phone, @RequestParam String email,
                                       @RequestParam String description, @RequestParam MultipartFile video,
                                       HttpServletRequest request) {
-        Long id = claims.submit(orderCode, name, phone, email, description, video, request.getRemoteAddr());
+        Long id = claims.submit(orderCode, name, phone, email, description, video, VisitorAddress.of(request));
         return Map.of("id", id, "message", "Shop đã nhận yêu cầu và sẽ liên hệ qua thông tin bạn cung cấp.");
     }
 }

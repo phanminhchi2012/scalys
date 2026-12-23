@@ -6,9 +6,13 @@ export async function apiRequest(path, options = {}) {
   let response
   try {
     const method = (options.method ?? 'GET').toUpperCase()
-    const needsCsrf = (path.startsWith('/api/admin/') || path.startsWith('/api/account/')
-      || path === '/api/promotions/quote' || path === '/api/contact' || path === '/api/warranty-claims')
-      && !['GET', 'HEAD', 'OPTIONS'].includes(method)
+    const needsCsrf =
+      (path.startsWith('/api/admin/') ||
+        path.startsWith('/api/account/') ||
+        path === '/api/promotions/quote' ||
+        path === '/api/contact' ||
+        path === '/api/warranty-claims') &&
+      !['GET', 'HEAD', 'OPTIONS'].includes(method)
     const headers = {
       ...(options.body && !(options.body instanceof FormData) ? { 'Content-Type': 'application/json' } : {}),
       ...options.headers,
@@ -27,9 +31,8 @@ export async function apiRequest(path, options = {}) {
 
   if (!response.ok) {
     const body = await response.json().catch(() => null)
-    const fallback = response.status === 404
-      ? 'Không tìm thấy sản phẩm.'
-      : `Yêu cầu thất bại (HTTP ${response.status}).`
+    const fallback =
+      response.status === 404 ? 'Không tìm thấy sản phẩm.' : `Yêu cầu thất bại (HTTP ${response.status}).`
     const error = new Error(body?.message || fallback)
     error.status = response.status
     if (response.status === 401 && path.startsWith('/api/admin/')) {

@@ -10,10 +10,12 @@ async function authFetch(path, options) {
   }
   const body = await response.json().catch(() => ({}))
   if (!response.ok) {
-    const fallback = response.status === 401 && (path === '/api/auth/login' || path === '/api/admin/auth/login')
-      ? 'Tên đăng nhập hoặc mật khẩu không đúng.'
-      : response.status === 429 ? 'Quá nhiều yêu cầu. Vui lòng đợi ít phút rồi thử lại.'
-        : `Yêu cầu thất bại (HTTP ${response.status}).`
+    const fallback =
+      response.status === 401 && path === '/api/auth/login'
+        ? 'Tên đăng nhập hoặc mật khẩu không đúng.'
+        : response.status === 429
+          ? 'Quá nhiều yêu cầu. Vui lòng đợi ít phút rồi thử lại.'
+          : `Yêu cầu thất bại (HTTP ${response.status}).`
     const error = new Error(body.message || body.detail || fallback)
     error.status = response.status
     throw error

@@ -28,25 +28,32 @@ export function uploadProductImage(file) {
 }
 
 export function updateProduct(id, product, original) {
-  return apiRequest(`/api/admin/products/${id}`, { method: 'PUT', body: JSON.stringify({
-    product,
-    expectedKind: original.kind,
-    expectedStatus: original.status,
-    expectedStockQuantity: original.stockQuantity,
-  }) })
+  return apiRequest(`/api/admin/products/${id}`, {
+    method: 'PUT',
+    body: JSON.stringify({
+      product,
+      expectedKind: original.kind,
+      expectedStatus: original.status,
+      expectedStockQuantity: original.stockQuantity,
+    }),
+  })
 }
 
 export function updateProductStock(product, stockQuantity) {
-  return apiRequest(`/api/admin/products/${product.id}/stock`, { method: 'PATCH', body: JSON.stringify({
-    expectedKind: product.kind,
-    expectedStatus: product.status,
-    expectedStockQuantity: product.stockQuantity,
-    stockQuantity,
-  }) })
+  return apiRequest(`/api/admin/products/${product.id}/stock`, {
+    method: 'PATCH',
+    body: JSON.stringify({
+      expectedKind: product.kind,
+      expectedStatus: product.status,
+      expectedStockQuantity: product.stockQuantity,
+      stockQuantity,
+    }),
+  })
 }
 
 export function updateProductStatus(id, status) {
   return apiRequest(`/api/admin/products/${id}/status`, {
-    method: 'PATCH', body: JSON.stringify({ status }),
+    method: 'PATCH',
+    body: JSON.stringify({ status }),
   })
 }

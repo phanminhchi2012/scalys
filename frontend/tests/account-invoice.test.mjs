@@ -12,10 +12,17 @@ test('account invoice lookup renders for Google accounts without a phone', async
   })
 
   try {
-    const { default: AccountInvoiceLookup } = await server.ssrLoadModule('/src/components/AccountInvoiceLookup.jsx')
-    const render = (phone) => renderToStaticMarkup(React.createElement(AccountInvoiceLookup, {
-      code: '', onCodeChange: () => {}, phone,
-    }))
+    const { default: AccountInvoiceLookup } = await server.ssrLoadModule(
+      '/src/components/AccountInvoiceLookup.jsx',
+    )
+    const render = (phone) =>
+      renderToStaticMarkup(
+        React.createElement(AccountInvoiceLookup, {
+          code: '',
+          onCodeChange: () => {},
+          phone,
+        }),
+      )
 
     assert.match(render(null), /type="tel"/)
     assert.doesNotMatch(render('0901234567'), /type="tel"/)

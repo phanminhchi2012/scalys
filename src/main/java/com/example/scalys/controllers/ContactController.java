@@ -20,7 +20,7 @@ public class ContactController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public Message submit(@Valid @RequestBody ContactRequest request, HttpServletRequest http) {
-        contacts.submit(request, http.getRemoteAddr());
+        contacts.submit(request, VisitorAddress.of(http));
         return new Message("Đã nhận câu hỏi. Shop sẽ liên hệ với bạn sớm.");
     }
 

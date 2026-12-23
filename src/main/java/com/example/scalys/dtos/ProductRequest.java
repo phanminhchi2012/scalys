@@ -17,6 +17,7 @@ import jakarta.validation.constraints.Pattern;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.List;
 
 public record ProductRequest(
@@ -49,7 +50,7 @@ public record ProductRequest(
 
     @AssertTrue(message = "Ngày sinh không được ở tương lai")
     public boolean isBirthDateValid() {
-        return birthDate == null || !birthDate.isAfter(LocalDate.now());
+        return birthDate == null || !birthDate.isAfter(LocalDate.now(ZoneId.of("Asia/Ho_Chi_Minh")));
     }
 
     @AssertTrue(message = "Pet cần loài; hàng hóa cần danh mục và tồn kho; dịch vụ cần danh mục phù hợp")

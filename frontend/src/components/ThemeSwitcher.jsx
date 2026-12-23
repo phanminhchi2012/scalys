@@ -12,8 +12,14 @@ export default function ThemeSwitcher() {
   useEffect(() => {
     const root = document.documentElement
     root.dataset.theme = theme
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#0d1714' : '#254633')
-    try { localStorage.setItem(STORAGE_KEY, theme) } catch { /* Browsers may block local storage. */ }
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute('content', theme === 'dark' ? '#0d1714' : '#254633')
+    try {
+      localStorage.setItem(STORAGE_KEY, theme)
+    } catch {
+      /* Browsers may block local storage. */
+    }
   }, [theme])
 
   useEffect(() => {
@@ -37,26 +43,31 @@ export default function ThemeSwitcher() {
       })
     }
     window.addEventListener('pointermove', followPointer, { passive: true })
-    return () => { window.removeEventListener('pointermove', followPointer); if (frame) window.cancelAnimationFrame(frame) }
+    return () => {
+      window.removeEventListener('pointermove', followPointer)
+      if (frame) window.cancelAnimationFrame(frame)
+    }
   }, [theme])
 
   const dark = theme === 'dark'
 
-  return <>
-    <div className="theme-spotlight" aria-hidden="true" />
-    <button
-      className="theme-switcher"
-      type="button"
-      aria-label={dark ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối'}
-      aria-pressed={dark}
-      onClick={() => setTheme(dark ? 'light' : 'dark')}
-    >
-      <span className="theme-switcher__sky" aria-hidden="true">
-        <span className="theme-switcher__sun" />
-        <span className="theme-switcher__moon" />
-        <span className="theme-switcher__horizon" />
-      </span>
-      <span className="theme-switcher__label">{dark ? 'Giao diện tối' : 'Giao diện sáng'}</span>
-    </button>
-  </>
+  return (
+    <>
+      <div className="theme-spotlight" aria-hidden="true" />
+      <button
+        className="theme-switcher"
+        type="button"
+        aria-label={dark ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối'}
+        aria-pressed={dark}
+        onClick={() => setTheme(dark ? 'light' : 'dark')}
+      >
+        <span className="theme-switcher__sky" aria-hidden="true">
+          <span className="theme-switcher__sun" />
+          <span className="theme-switcher__moon" />
+          <span className="theme-switcher__horizon" />
+        </span>
+        <span className="theme-switcher__label">{dark ? 'Giao diện tối' : 'Giao diện sáng'}</span>
+      </button>
+    </>
+  )
 }

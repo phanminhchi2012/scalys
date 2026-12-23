@@ -49,7 +49,10 @@ export function lookupOrder(code, phone) {
 }
 
 export function closeHold(code, phone, balanceMethod) {
-  return apiRequest('/api/orders/close-hold', { method: 'POST', body: JSON.stringify({ code, phone, balanceMethod }) })
+  return apiRequest('/api/orders/close-hold', {
+    method: 'POST',
+    body: JSON.stringify({ code, phone, balanceMethod }),
+  })
 }
 
 export function cancelHold(code, phone) {
@@ -75,6 +78,7 @@ export function getPendingCodCount(signal) {
 
 export function updateAdminOrderStatus(id, status) {
   return apiRequest(`/api/admin/orders/${id}/status`, {
-    method: 'PATCH', body: JSON.stringify({ status }),
+    method: 'PATCH',
+    body: JSON.stringify({ status }),
   })
 }

@@ -16,6 +16,7 @@ export function getNewContactCount(signal) {
 
 export function updateContactStatus(id, status) {
   return apiRequest(`/api/admin/contacts/${id}/status`, {
-    method: 'PATCH', body: JSON.stringify({ status }),
+    method: 'PATCH',
+    body: JSON.stringify({ status }),
   })
 }

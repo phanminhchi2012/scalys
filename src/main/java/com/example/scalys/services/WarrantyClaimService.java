@@ -9,6 +9,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Duration;
 import java.util.Locale;
 import java.util.UUID;
 import org.springframework.beans.factory.annotation.Value;
@@ -29,17 +30,15 @@ public class WarrantyClaimService {
     private static final long MAX_VIDEO_BYTES = 90L * 1024 * 1024;
     private final WarrantyClaimRepository claims;
     private final OrderRepository orders;
-    private final WarrantySubmissionLimiter limiter;
+    private final AttemptLimiter limiter = new AttemptLimiter(5, Duration.ofMinutes(10));
     private final Path storageDirectory;
     private final ObjectStorageService objectStorage;
 
     public WarrantyClaimService(WarrantyClaimRepository claims, OrderRepository orders,
-                                WarrantySubmissionLimiter limiter,
                                 @Value("${warranty.storage-dir}") String storageDirectory,
                                 ObjectStorageService objectStorage) {
         this.claims = claims;
         this.orders = orders;
-        this.limiter = limiter;
         this.storageDirectory = Path.of(storageDirectory).toAbsolutePath().normalize();
         this.objectStorage = objectStorage;
     }
@@ -62,7 +61,10 @@ public class WarrantyClaimService {
         String type = video.getContentType();
         if (!"video/mp4".equals(type) && !"video/webm".equals(type) && !"video/quicktime".equals(type))
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Chỉ nhận video MP4, WebM hoặc MOV.");
-        limiter.checkAndRecord(remoteAddress);
+        if (limiter.isBlocked(remoteAddress))
+            throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS,
+                    "Bạn đã gửi nhiều yêu cầu. Vui lòng thử lại sau 10 phút.");
+        limiter.record(remoteAddress);
         try (InputStream source = video.getInputStream()) {
             byte[] header = source.readNBytes(12);
             boolean mp4 = header.length >= 8 && header[4] == 'f' && header[5] == 't'

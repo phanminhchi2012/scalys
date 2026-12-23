@@ -26,6 +26,7 @@ import org.springframework.web.server.ResponseStatusException;
 import java.util.List;
 import java.time.LocalDate;
 import java.time.Instant;
+import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
 import java.util.UUID;
 import java.util.Comparator;
@@ -37,6 +38,7 @@ import java.security.SecureRandom;
 public class OrderService {
 
     private static final String CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    private static final ZoneId VIETNAM = ZoneId.of("Asia/Ho_Chi_Minh");
     private static final SecureRandom RANDOM = new SecureRandom();
 
     private final OrderRepository orderRepository;
@@ -84,8 +86,7 @@ public class OrderService {
 
     private OrderResponse createOrder(OrderRequest request, String customerIp,
                                       Long customerAccountId, boolean sendReceipt, boolean allowZalopay) {
-        CustomerAccount customerAccount = customerAccountId == null ? null : customerAccounts.findById(customerAccountId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Tài khoản không còn hợp lệ."));
+        CustomerAccount customerAccount = findCustomer(customerAccountId);
         String orderEmail = customerAccount == null ? request.email() : customerAccount.getEmail();
         if (orderEmail == null || orderEmail.isBlank())
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Vui lòng nhập email.");
@@ -102,39 +103,8 @@ public class OrderService {
 
         ProductKind kind = product.getKind();
         int quantity = request.quantity() == null ? 1 : request.quantity();
-        if (quantity < 1) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Số lượng phải lớn hơn 0.");
-        }
-        if (product.getStatus() == ProductStatus.SOLD) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Sản phẩm đã bán, không thể đặt hàng.");
-        }
-        if (kind != ProductKind.SERVICE && (product.getStatus() != ProductStatus.AVAILABLE
-                || product.getStockQuantity() == null || product.getStockQuantity() < quantity)) {
-            int remaining = product.getStockQuantity() == null ? 0 : product.getStockQuantity();
-            throw new ResponseStatusException(HttpStatus.CONFLICT,
-                    "Shop hiện chỉ còn " + remaining + " " + (kind == ProductKind.PET ? "pet" : "sản phẩm") + ".");
-        }
-        if (holdPet && (kind != ProductKind.PET || paymentMethod != PaymentMethod.VNPAY
-                || !Boolean.TRUE.equals(request.depositConsent()) || orderEmail.isBlank())) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                    "Giữ pet cần email, đồng ý chính sách cọc và thanh toán qua VNPAY.");
-        }
-        if ((holdPet || kind == ProductKind.SERVICE)
-                && request.promotionCodes() != null && !request.promotionCodes().isEmpty())
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                    "Mã khuyến mãi chỉ áp dụng khi mua pet hoặc sản phẩm, không áp dụng giữ cọc/dịch vụ.");
-        if (kind == ProductKind.SERVICE && (fulfillmentMethod != FulfillmentMethod.SERVICE
-                || request.requestedDate() == null || request.requestedDate().isBefore(LocalDate.now())
-                || quantity != 1)) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Vui lòng chọn ngày dịch vụ hợp lệ.");
-        }
-        if (kind != ProductKind.SERVICE && !holdPet && fulfillmentMethod == FulfillmentMethod.SERVICE) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Hình thức nhận không phù hợp.");
-        }
-        if (kind == ProductKind.SERVICE && paymentMethod != PaymentMethod.PAY_LATER) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                    "Dịch vụ cần shop xác nhận giá trước khi thanh toán.");
-        }
+        requireOrderable(product, quantity);
+        requireValidChoices(request, kind, quantity, fulfillmentMethod, paymentMethod);
         if (paymentMethod == PaymentMethod.VNPAY) vnpayGateway.requireConfigured();
         if (paymentMethod == PaymentMethod.ZALOPAY) zalopayGateway.requireConfigured();
 
@@ -189,8 +159,7 @@ public class OrderService {
         return createCartOrder(request, customerAccountId, true);
     }
 
-    private OrderResponse createCartOrder(CartOrderRequest request, Long customerAccountId,
-                                                  boolean sendReceipt) {
+    private OrderResponse createCartOrder(CartOrderRequest request, Long customerAccountId, boolean sendReceipt) {
         if (request.email() == null || request.email().isBlank())
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Vui lòng nhập email.");
         if (request.fulfillmentMethod() != FulfillmentMethod.DELIVERY
@@ -203,8 +172,7 @@ public class OrderService {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Sản phẩm bị lặp trong giỏ hàng.");
             }
         }
-        CustomerAccount customerAccount = customerAccountId == null ? null : customerAccounts.findById(customerAccountId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Tài khoản không còn hợp lệ."));
+        CustomerAccount customerAccount = findCustomer(customerAccountId);
         String email = customerAccount == null ? request.email() : customerAccount.getEmail();
         String address = blankToNull(request.address());
         if (request.fulfillmentMethod() == FulfillmentMethod.DELIVERY && address == null)
@@ -382,6 +350,53 @@ public class OrderService {
             if (product.getKind() == ProductKind.PET && product.getStockQuantity() == 0)
                 product.setStatus(ProductStatus.SOLD);
         }
+    }
+
+    private static void requireOrderable(Product product, int quantity) {
+        if (quantity < 1) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Số lượng phải lớn hơn 0.");
+        }
+        if (product.getStatus() == ProductStatus.SOLD) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Sản phẩm đã bán, không thể đặt hàng.");
+        }
+        if (product.getKind() != ProductKind.SERVICE && (product.getStatus() != ProductStatus.AVAILABLE
+                || product.getStockQuantity() == null || product.getStockQuantity() < quantity)) {
+            int remaining = product.getStockQuantity() == null ? 0 : product.getStockQuantity();
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Shop hiện chỉ còn " + remaining + " " + (product.getKind() == ProductKind.PET ? "pet" : "sản phẩm") + ".");
+        }
+    }
+
+    private static void requireValidChoices(OrderRequest request, ProductKind kind, int quantity,
+                                            FulfillmentMethod fulfillmentMethod, PaymentMethod paymentMethod) {
+        boolean holdPet = Boolean.TRUE.equals(request.holdPet());
+        if (holdPet && (kind != ProductKind.PET || paymentMethod != PaymentMethod.VNPAY
+                || !Boolean.TRUE.equals(request.depositConsent()))) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Giữ pet cần email, đồng ý chính sách cọc và thanh toán qua VNPAY.");
+        }
+        if ((holdPet || kind == ProductKind.SERVICE)
+                && request.promotionCodes() != null && !request.promotionCodes().isEmpty())
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Mã khuyến mãi chỉ áp dụng khi mua pet hoặc sản phẩm, không áp dụng giữ cọc/dịch vụ.");
+        if (kind == ProductKind.SERVICE && (fulfillmentMethod != FulfillmentMethod.SERVICE
+                || request.requestedDate() == null || request.requestedDate().isBefore(LocalDate.now(VIETNAM))
+                || quantity != 1)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Vui lòng chọn ngày dịch vụ hợp lệ.");
+        }
+        if (kind != ProductKind.SERVICE && !holdPet && fulfillmentMethod == FulfillmentMethod.SERVICE) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Hình thức nhận không phù hợp.");
+        }
+        if (kind == ProductKind.SERVICE && paymentMethod != PaymentMethod.PAY_LATER) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Dịch vụ cần shop xác nhận giá trước khi thanh toán.");
+        }
+    }
+
+    private CustomerAccount findCustomer(Long id) {
+        if (id == null) return null;
+        return customerAccounts.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Tài khoản không còn hợp lệ."));
     }
 
     private String blankToNull(String value) {

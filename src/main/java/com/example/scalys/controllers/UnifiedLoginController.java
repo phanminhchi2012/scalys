@@ -6,31 +6,32 @@ import com.example.scalys.dtos.UnifiedLoginResponse;
 import com.example.scalys.services.CustomerAccountService;
 import com.example.scalys.services.CustomerSessionService;
 import com.example.scalys.services.AdminUserService;
-import com.example.scalys.services.LoginAttemptService;
+import com.example.scalys.services.AttemptLimiter;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
+import java.time.Duration;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
-import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
-@Controller
+@RestController
 public class UnifiedLoginController {
     private static final String BAD_LOGIN = "Tài khoản hoặc mật khẩu không đúng.";
     private static final String LOCKED = "Đăng nhập sai 5 lần. Vui lòng thử lại sau 5 phút.";
     private final String adminUsername;
     private final UserDetailsService adminUsers;
     private final PasswordEncoder encoder;
-    private final LoginAttemptService adminAttempts;
+    private final AttemptLimiter failedAdminLogins = new AttemptLimiter(5, Duration.ofMinutes(5));
     private final CustomerAccountService accounts;
     private final CustomerSessionService sessions;
     private final AdminUserService staff;
@@ -38,54 +39,38 @@ public class UnifiedLoginController {
 
     public UnifiedLoginController(@Value("${ADMIN_USERNAME:}") String adminUsername,
                                   UserDetailsService adminUsers, PasswordEncoder encoder,
-                                  LoginAttemptService adminAttempts, CustomerAccountService accounts,
+                                  CustomerAccountService accounts,
                                   CustomerSessionService sessions, AdminUserService staff) {
         this.adminUsername = adminUsername;
         this.adminUsers = adminUsers;
         this.encoder = encoder;
-        this.adminAttempts = adminAttempts;
         this.accounts = accounts;
         this.sessions = sessions;
         this.staff = staff;
     }
 
     @PostMapping("/api/auth/login")
-    @ResponseBody
     public UnifiedLoginResponse login(@Valid @RequestBody UnifiedLoginRequest input,
                                       HttpServletRequest request, HttpServletResponse response) {
         String identifier = input.identifier().trim();
         if (!adminUsername.isBlank() && adminUsername.equals(identifier)) {
-            if (adminAttempts.isLocked()) throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS, LOCKED);
+            if (failedAdminLogins.isBlocked(identifier))
+                throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS, LOCKED);
             var admin = adminUsers.loadUserByUsername(identifier);
             if (!encoder.matches(input.password(), admin.getPassword())) {
-                boolean locked = adminAttempts.recordFailure();
+                failedAdminLogins.record(identifier);
+                boolean locked = failedAdminLogins.isBlocked(identifier);
                 throw new ResponseStatusException(locked ? HttpStatus.TOO_MANY_REQUESTS : HttpStatus.UNAUTHORIZED,
                         locked ? LOCKED : BAD_LOGIN);
             }
-            adminAttempts.reset();
-            request.getSession(true);
-            request.changeSessionId();
-            sessions.logout(request);
-            var authentication = UsernamePasswordAuthenticationToken.authenticated(
-                    admin, null, admin.getAuthorities());
-            var context = SecurityContextHolder.createEmptyContext();
-            context.setAuthentication(authentication);
-            SecurityContextHolder.setContext(context);
-            securityContexts.saveContext(context, request, response);
+            failedAdminLogins.clear(identifier);
+            startAdminSession(admin, request, response);
             return new UnifiedLoginResponse("ADMIN");
         }
         if (!identifier.contains("@")) throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, BAD_LOGIN);
-        if (staffEmail(identifier)) {
+        if (staff.isStaffEmail(identifier)) {
             var principal = staff.loginStaff(identifier, input.password(), request.getRemoteAddr());
-            request.getSession(true);
-            request.changeSessionId();
-            sessions.logout(request);
-            var authentication = UsernamePasswordAuthenticationToken.authenticated(
-                    principal, null, principal.getAuthorities());
-            var context = SecurityContextHolder.createEmptyContext();
-            context.setAuthentication(authentication);
-            SecurityContextHolder.setContext(context);
-            securityContexts.saveContext(context, request, response);
+            startAdminSession(principal, request, response);
             return new UnifiedLoginResponse("STAFF");
         }
         var account = accounts.login(new CustomerAccountRequests.Login(identifier, input.password()),
@@ -94,7 +79,13 @@ public class UnifiedLoginController {
         return new UnifiedLoginResponse("CUSTOMER");
     }
 
-    private boolean staffEmail(String identifier) {
-        return staff.isStaffEmail(identifier);
+    private void startAdminSession(UserDetails user, HttpServletRequest request, HttpServletResponse response) {
+        request.getSession(true);
+        request.changeSessionId();
+        sessions.logout(request);
+        var context = SecurityContextHolder.createEmptyContext();
+        context.setAuthentication(UsernamePasswordAuthenticationToken.authenticated(user, null, user.getAuthorities()));
+        SecurityContextHolder.setContext(context);
+        securityContexts.saveContext(context, request, response);
     }
 }

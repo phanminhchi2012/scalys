@@ -30,13 +30,9 @@ build/
 
 ### VS Code ###
 .vscode/*
-!.vscode/launch.json
 
 ### Local database and build checks ###
-.postgresql-recovery/
-.maven-local/
 .build-check/
-PostgreSQL shortcuts/
 frontend/node_modules/
 frontend/dist/
 frontend/.wrangler/
@@ -44,11 +40,9 @@ frontend/.wrangler/
 .env.*
 !*.env.example
 local-dev.properties
-SESSION-NOTES.md
 local-warranty-videos/
 local-product-images/
 .local-secrets/
 .local-backups/
-deploy/scalys.env
 .neon
 node_modules/

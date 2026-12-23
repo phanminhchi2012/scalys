@@ -2,7 +2,6 @@ package com.example.scalys.dtos;
 
 import com.example.scalys.models.FulfillmentMethod;
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;

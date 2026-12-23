@@ -47,14 +47,6 @@ public class CustomerAccountController {
         return CustomerAccountResponse.from(account);
     }
 
-    @PostMapping("/login")
-    public CustomerAccountResponse login(@Valid @RequestBody CustomerAccountRequests.Login request,
-                                         HttpServletRequest httpRequest) {
-        CustomerAccount account = accounts.login(request, httpRequest.getRemoteAddr());
-        sessions.start(httpRequest, account);
-        return CustomerAccountResponse.from(account);
-    }
-
     @GetMapping("/me")
     public CustomerAccountResponse me(HttpServletRequest request) {
         return CustomerAccountResponse.from(sessions.required(request));

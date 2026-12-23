@@ -19,12 +19,25 @@ export default function AdminGate({ children }) {
     return () => controller.abort()
   }, [])
 
-  if (state === 'ready') return <>{children}<ThemeSwitcher /></>
+  if (state === 'ready')
+    return (
+      <>
+        {children}
+        <ThemeSwitcher />
+      </>
+    )
   return (
     <div className="admin-page admin-gate">
       <ThemeSwitcher />
-      {state === 'loading' ? <p>Đang kiểm tra đăng nhập...</p> : (
-        <div role="alert"><p>Không thể kiểm tra phiên đăng nhập.</p><button type="button" onClick={() => window.location.reload()}>Thử lại</button></div>
+      {state === 'loading' ? (
+        <p>Đang kiểm tra đăng nhập...</p>
+      ) : (
+        <div role="alert">
+          <p>Không thể kiểm tra phiên đăng nhập.</p>
+          <button type="button" onClick={() => window.location.reload()}>
+            Thử lại
+          </button>
+        </div>
       )}
     </div>
   )

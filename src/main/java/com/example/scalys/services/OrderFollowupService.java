@@ -20,6 +20,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.time.Duration;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
@@ -30,17 +31,16 @@ public class OrderFollowupService {
     private final OrderRepository orders;
     private final ProductRepository products;
     private final VnpayGateway gateway;
-    private final OrderLookupLimiter limiter;
+    private final AttemptLimiter failedLookups = new AttemptLimiter(10, Duration.ofMinutes(10));
     private final EmailNotificationService notifications;
     private final PromotionService promotions;
 
     public OrderFollowupService(OrderRepository orders, ProductRepository products,
-                                VnpayGateway gateway, OrderLookupLimiter limiter,
+                                VnpayGateway gateway,
                                 EmailNotificationService notifications, PromotionService promotions) {
         this.orders = orders;
         this.products = products;
         this.gateway = gateway;
-        this.limiter = limiter;
         this.notifications = notifications;
         this.promotions = promotions;
     }
@@ -141,14 +141,16 @@ public class OrderFollowupService {
     }
 
     private Order findPublic(String code, String phone, String ip, boolean lock) {
-        limiter.check(ip);
+        if (failedLookups.isBlocked(ip))
+            throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS,
+                    "Bạn đã thử quá nhiều lần. Vui lòng thử lại sau 10 phút.");
         String normalizedCode = code == null ? "" : code.trim().toUpperCase();
         String normalizedPhone = phone == null ? "" : phone.replaceAll("[\\s.-]", "");
         Order order = normalizedCode.matches("[A-HJ-NP-Z2-9]{10}")
                 && normalizedPhone.matches("^(?:0|\\+84)[35789][0-9]{8}$")
                 ? orders.findByPublicCodeAndPhone(normalizedCode, normalizedPhone).orElse(null) : null;
         if (order == null) {
-            limiter.fail(ip);
+            failedLookups.record(ip);
             throw notFound();
         }
         if (lock) return orders.findByIdForUpdate(order.getId()).orElseThrow(this::notFound);

@@ -33,7 +33,7 @@ public class OrderController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public OrderResponse createOrder(@Valid @RequestBody OrderRequest request, HttpServletRequest httpRequest) {
-        return orderService.createOrder(request, httpRequest.getRemoteAddr(), accountId(httpRequest));
+        return orderService.createOrder(request, VisitorAddress.of(httpRequest), accountId(httpRequest));
     }
 
     @PostMapping("/cart")
@@ -47,7 +47,7 @@ public class OrderController {
     @ResponseStatus(HttpStatus.CREATED)
     public OrderResponse createCartVnpay(@Valid @RequestBody CartOrderRequest request,
                                          HttpServletRequest httpRequest) {
-        return orderService.createCartVnpay(request, httpRequest.getRemoteAddr(), accountId(httpRequest));
+        return orderService.createCartVnpay(request, VisitorAddress.of(httpRequest), accountId(httpRequest));
     }
 
     @PostMapping("/zalopay")

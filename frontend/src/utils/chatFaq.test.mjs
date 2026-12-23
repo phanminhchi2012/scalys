@@ -10,7 +10,10 @@ test('câu hỏi giữ pet trả đúng tiền cọc và hạn giữ', () => {
 
 test('tra cứu đơn dẫn đúng cả khách có tài khoản và khách vãng lai', () => {
   const reply = answerFaq('Tôi tra cứu mã đơn ở đâu?')
-  assert.deepEqual(reply.links.map((item) => item.href), ['/account', '/order-lookup'])
+  assert.deepEqual(
+    reply.links.map((item) => item.href),
+    ['/account', '/order-lookup'],
+  )
 })
 
 test('câu hỏi bảo hành dẫn đến chính sách và form gửi video', () => {
